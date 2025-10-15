@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>akbermet</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 20px; color: #333; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f8f9fa; font-weight: bold; }
+        .student-photo { width: 60px; height: 80px; object-fit: cover; border: 1px solid #ccc; }
+        .view-btn { 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            padding: 5px 10px; 
+            cursor: pointer; 
+            border-radius: 3px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        .modal-content {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 5px;
+            width: 90%;
+            max-width: 500px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .close-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        .modal-body {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .modal-photo img {
+            width: 120px;
+            height: 160px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+        .modal-info { flex: 1; }
+        .info-item { margin: 10px 0; }
+        .info-item strong { display: inline-block; width: 100px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Студенттердин тизмеси </h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Сүрөт</th>
+                    <th>Фамилия</th>
+                    <th>Факультет</th>
+                    <th>Курс</th>
+                    <th>Группа</th>
+                    <th>Аракет</th>
+                </tr>
+            </thead>
+            <tbody id="studentsTable"></tbody>
+        </table>
+    </div>
+
+    <div class="modal" id="studentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Студенттин маалыматы</h2>
+                <button class="close-btn" onclick="closeModal()">X</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-photo">
+                    <img id="modalPhoto" src="" alt="">
+                </div>
+                <div class="modal-info">
+                    <div class="info-item" id="modalAge"><strong>Жашы:</strong></div>
+                    <div class="info-item" id="modalFaculty"><strong>Факультет:</strong></div>
+                    <div class="info-item" id="modalCourse"><strong>Курс:</strong></div>
+                    <div class="info-item" id="modalGroup"><strong>Группа:</strong></div>
+                    <div class="info-item" id="modalAddress"><strong>Дарек:</strong></div>
+                    <div class="info-item" id="modalPhone"><strong>Телефон:</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const students = [
+            {id: 1, name: "Назарматова Мухлиса", photo: "nazarmatovva.jpg", age: 18, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 509233994"},
+            {id: 2, name: "Турдубекова Айзат", photo: "aizat.jpg", age: 18, faculty: "ОСПО НИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 704125674"},
+            {id: 3, name: "Аманатова Татына", photo: "tatyna.jpg", age: 18, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 555 256819"},
+            {id: 4, name: "Абдрахманова Буазия", photo: "buazya.jpg", age: 17, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 770584112"},
+            {id: 5, name: "Сулпукорова Нурзат", photo: "nurzat.jpg", age: 19, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 222114728"},
+            {id: 6, name: "Эрнисова Нурайым", photo: "nuraiym.jpg", age: 21, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 775632984"},
+            {id: 7, name: "Асанова Нурайым", photo: "nuriza.jpg", age: 18, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 779326650"},
+            {id: 8, name: "Молдогазиева Акбермет", photo: "akbermet.jpg", age: 18, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 220514414"},
+            {id: 9, name: "Джумалиева Раяна", photo: "rayana.jpg", age: 18,  faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 778230408"},
+            {id: 10, name: "Абдумаликова Ясмина", photo: "yasmina.jpg", age: 18, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 555018256"},
+            {id: 11, name: "Аскарбеков Жайыл", photo: "jaiyl.jpg", age: 18, faculty: "ОСПО НИТ", course: 3, group: "ПОВ-7-23", address: "Ьишкек", phone: "+996 777122487"},
+            {id: 12, name: "Жээнбекова Жылдызбек", photo: "jyldyzbek.jpg", age: 18, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 705365702"},
+            {id: 13, name: "Анаркулов Эсенкелди", photo: "esenkeldi.jpg", age: 18, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 771524103"},
+            {id: 14, name: "Эрлан уулу Нурдоолот", photo: "nurdoolot.jpg", age: 18, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 704123256"},
+            {id: 15, name: "Нурбеков Азамат", photo: "azamatt.jpg", age: 18, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 2229952213"},
+            {id: 16, name: "Токтогулов Нурдан", photo: "nurdann.jpg", age: 18, faculty: "ОСПО ИНИТ", course: 3, group: "ПОВ-7-23", address: "Бишкек", phone: "+996 502361454"},
+            ];
+
+        function renderTable() {
+            const tbody = document.getElementById('studentsTable');
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><img src="${student.photo}" alt="${student.name}" class="student-photo"></td>
+                    <td>${student.name}</td>
+                    <td>${student.faculty}</td>
+                    <td>${student.course}</td>
+                    <td>${student.group}</td>
+                    <td><button class="view-btn" onclick="showStudent(${student.id})">Көрүү</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function showStudent(id) {
+            const student = students.find(s => s.id === id);
+            document.getElementById('modalTitle').textContent = student.name;
+            document.getElementById('modalPhoto').src = student.photo;
+            document.getElementById('modalAge').innerHTML = `<strong>Жашы:</strong> ${student.age}`;
+            document.getElementById('modalFaculty').innerHTML = `<strong>Факультет:</strong> ${student.faculty}`;
+            document.getElementById('modalCourse').innerHTML = `<strong>Курс:</strong> ${student.course}`;
+            document.getElementById('modalGroup').innerHTML = `<strong>Группа:</strong> ${student.group}`;
+            document.getElementById('modalAddress').innerHTML = `<strong>Дарек:</strong> ${student.address}`;
+            document.getElementById('modalPhone').innerHTML = `<strong>Телефон:</strong> ${student.phone}`;
+            document.getElementById('studentModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('studentModal').style.display = 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', renderTable);
+    </script>
+</body>
+</html>
